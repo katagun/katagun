@@ -60,7 +60,7 @@ const SOURCE = {
     temujin: "Темүжін",
     adam: "Адам",
     malik: "Малик",
-    aidar: "Райан",
+    ryan: "Райан",
   },
   // kind: solid father-to-son, dotted tribe-to-oldest-ancestor, rank layout-only
   edges: [
@@ -115,6 +115,7 @@ const SOURCE = {
     ["shamil", "temujin", "solid"],
     ["shamil", "adam", "solid"],
     ["murat", "malik", "solid"],
+    ["aidar", "ryan", "solid"],
   ],
 };
 
