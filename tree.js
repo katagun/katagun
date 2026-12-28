@@ -60,6 +60,7 @@ const SOURCE = {
     temujin: "Темүжін",
     adam: "Адам",
     malik: "Малик",
+    ryan: "Райан",
   },
   // kind: solid father-to-son, dotted tribe-to-oldest-ancestor, rank layout-only
   edges: [
@@ -114,6 +115,7 @@ const SOURCE = {
     ["shamil", "temujin", "solid"],
     ["shamil", "adam", "solid"],
     ["murat", "malik", "solid"],
+    ["aidar", "ryan", "solid"],
   ],
 };
 
@@ -185,8 +187,13 @@ function graphError() {
   return "";
 }
 
+const EN_OVERRIDES = {
+  ryan: "Ryan",
+};
+
 function nodeDecl(id, lang) {
-  const label = mermaidText(transliterate(SOURCE.nodes[id], lang));
+  const raw = (lang === "en" && EN_OVERRIDES[id]) || transliterate(SOURCE.nodes[id], lang);
+  const label = mermaidText(raw);
   return id === SOURCE.root ? `${id}(("${label}"))` : `${id}["${label}"]`;
 }
 
