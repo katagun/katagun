@@ -234,6 +234,19 @@
       inset: 0;
       z-index: 1;
     }
+    .corner, .diagram { grid-area: 1 / 1; }
+    .corner, .root-ornament {
+      color: var(--seal);
+      pointer-events: none;
+    }
+    .corner {
+      place-self: start;
+      width: clamp(48px, 8.25vw, 124px);
+      margin: clamp(12px, 2vw, 32px);
+      opacity: 0.15;
+    }
+    .corner.right { justify-self: end; transform: scaleX(-1); }
+    .root-ornament { opacity: 0.65; }
     .diagram {
       min-width: 0;
       overflow: auto;
@@ -359,6 +372,7 @@
       .dock { gap: 2px; }
       .dock button { height: 40px; }
       .zoom [data-action="reset"] { min-width: 52px; }
+      .corner { width: clamp(40px, 12vw, 60px); }
       .diagram {
         background-size: 18px 18px;
         mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
@@ -382,8 +396,40 @@
       #subtitle { font-size: 11px; }
     }
   </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2" crossorigin="anonymous"></script>
+  <script src="tree.js?v=25"></script>
 </head>
 <body>
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute">
+    <defs>
+      <path id="ornament-point" d="M0 -7Q1.5 -1.5 7 0Q1.5 1.5 0 7Q-1.5 1.5 -7 0Q-1.5 -1.5 0 -7Z"/>
+      <g id="ornament-curl">
+        <path d="M10 10C30 21 44 8 63 8C77 8 88 18 88 31C88 43 79 52 67 52C56 52 49 45 49 36C49 29 54 24 61 24C68 24 72 29 71 35C67 30 60 32 60 37C60 40.7 63 44 67.5 44C74 44 78.5 39 78.5 32C78.5 24 71 19 62 19C44 19 26 35 10 10Z"/>
+        <path d="M74 10C98 17 101 3 121 11C105 12 102 25 85 18Z"/>
+        <path d="M86 19C96 26 100 19 106 19C101 23 99 30 91 30Z"/>
+        <path d="M14 4H122L31 5.7Z"/>
+        <use href="#ornament-point" transform="translate(129 10) scale(.68)"/>
+      </g>
+      <symbol id="ornament-corner" viewBox="0 0 136 136">
+        <g fill="currentColor">
+          <use href="#ornament-curl"/>
+          <use href="#ornament-curl" transform="matrix(0 1 1 0 0 0)"/>
+          <use href="#ornament-point" transform="translate(5.5 5.5) scale(.77)"/>
+          <path fill-rule="evenodd" d="M21 21C30 29 43 24 48 48C24 43 29 30 21 21ZM31 31Q34 38 41 41Q38 34 31 31Z"/>
+          <use href="#ornament-point" transform="translate(54 54) scale(.68)"/>
+        </g>
+      </symbol>
+      <symbol id="root-horn" viewBox="0 0 142 64" fill="currentColor">
+        <path d="M0 37C24 38 21 6 47 6C60 6 70 14 70 26C70 36 62 44 52 44C44 44 37 38 37 30C37 24 41 20 47 20C52 20 56 23 56 28C52 25 47 27 47 31C47 34 50 36 53 36C58 36 62 32 62 26C62 20 56 15 48 15C30 15 26 48 0 37Z"/>
+        <path d="M3 38C21 38 22 50 33 50C39 50 43 47 44 44C43 53 37 57 29 57C17 57 16 44 3 38Z"/>
+        <path d="M1 32C9 25 7 15 17 12C21 11 25 12 28 15C20 14 20 22 16 26Q11 32 1 32Z"/>
+        <path d="M56 45C74 42 74 24 94 26Q86 29 80 39Q69 52 56 45Z"/>
+        <path d="M64 11C77 19 82 6 93 14Q85 13 81 19Q75 26 70 20Z"/>
+        <use href="#ornament-point" transform="translate(101 26) scale(.75)"/>
+        <path d="M112 25H117L142 26L117 27H112Z"/>
+      </symbol>
+    </defs>
+  </svg>
   <main class="page">
     <header>
       <div class="masthead">
@@ -427,6 +473,12 @@
       </div>
     </header>
     <div class="canvas" id="canvas">
+      <svg class="corner" viewBox="0 0 136 136" aria-hidden="true" focusable="false">
+        <use href="#ornament-corner"/>
+      </svg>
+      <svg class="corner right" viewBox="0 0 136 136" aria-hidden="true" focusable="false">
+        <use href="#ornament-corner"/>
+      </svg>
       <div class="diagram" id="diagram" tabindex="0" role="region" aria-label="Шежіре">
         <div class="stage" id="stage"></div>
       </div>
@@ -472,8 +524,6 @@
     <p class="error" id="error" hidden></p>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2" crossorigin="anonymous"></script>
-  <script src="tree.js?v=25"></script>
   <script>
     const SUBTITLE = { en: "Genealogy", kz: "Шежіре", ru: "Родословная" };
     const LEGEND = {
@@ -652,10 +702,9 @@
       return stage.querySelector(`.node[id*="flowchart-${id}-"]`);
     }
 
-    function pageLang() {
-      if (document.documentElement.lang === "en") return "en";
-      if (document.documentElement.lang === "ru") return "ru";
-      return "kz";
+    function pageLang(locale = document.documentElement.lang) {
+      const language = locale.split("-")[0].toLowerCase();
+      return Object.keys(HTML_LANG).find(key => HTML_LANG[key] === language) || "en";
     }
 
     function centerOnDrawn(node) {
@@ -789,6 +838,22 @@
       }
     }
 
+    function decorateRoot(root) {
+      const { cx, width, top, bottom } = nodeBox(root);
+      for (const side of [-1, 1]) {
+        const horn = document.createElementNS(root.namespaceURI, "use");
+        horn.setAttribute("href", "#root-horn");
+        horn.setAttribute("aria-hidden", "true");
+        horn.setAttribute("class", "root-ornament");
+        horn.setAttribute("width", narrow.matches ? 120 : 142);
+        horn.setAttribute("height", 64);
+        horn.setAttribute("x", width / 2 + 14);
+        horn.setAttribute("y", -32);
+        horn.setAttribute("transform", `translate(${cx} ${(top + bottom) / 2}) scale(${side} 1)`);
+        root.before(horn);
+      }
+    }
+
     function mountMinimap(svg) {
       const clone = svg.cloneNode(true);
       clone.removeAttribute("id");
@@ -895,6 +960,11 @@
       updateToolLabels(pageLang());
     }
 
+    // Localize the controls immediately, before the deferred diagram script finishes loading.
+    const mermaidReady = new Promise(resolve => {
+      document.addEventListener("DOMContentLoaded", resolve, { once: true });
+    });
+
     async function show(lang) {
       const view = localize(lang);
       document.documentElement.lang = HTML_LANG[lang];
@@ -912,15 +982,19 @@
       const seq = ++renderSeq;
       error.hidden = true;
       try {
+        await mermaidReady;
+        if (seq !== renderSeq) return;
         configureMermaid();
         const { svg } = await mermaid.render("shezhire-" + seq, view.diagram);
         if (seq !== renderSeq) return;
         stage.innerHTML = svg;
         const chart = stage.querySelector("svg");
-        const circle = drawnNode(SOURCE.root).querySelector("circle");
+        const root = drawnNode(SOURCE.root);
+        const circle = root.querySelector("circle");
         circle.setAttribute("r", circle.r.baseVal.value + 10);
         joinStems(chart);
         mountMinimap(chart);
+        decorateRoot(root);
         const hit = paintSearch();
         applyZoom();
         restoreView();
@@ -1034,7 +1108,7 @@
       if (minimap.hasPointerCapture(event.pointerId)) panFromMinimap(event);
     });
 
-    show("kz");
+    show(pageLang(navigator.language || "en"));
   </script>
 </body>
 </html>
