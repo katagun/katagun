@@ -707,6 +707,14 @@
       return Object.keys(HTML_LANG).find(key => HTML_LANG[key] === language) || "en";
     }
 
+    function initialLang() {
+      try {
+        const saved = localStorage.getItem("katagun-lang");
+        if (Object.hasOwn(HTML_LANG, saved)) return saved;
+      } catch {}
+      return pageLang(navigator.language || "en");
+    }
+
     function centerOnDrawn(node) {
       if (!node) return;
       const diagramRect = diagram.getBoundingClientRect();
@@ -1035,7 +1043,10 @@
 
     document.querySelector(".langs").addEventListener("click", (event) => {
       const button = event.target.closest("button[data-lang]");
-      if (button && button.dataset.lang !== pageLang()) show(button.dataset.lang);
+      if (!button) return;
+      const lang = button.dataset.lang;
+      try { localStorage.setItem("katagun-lang", lang); } catch {}
+      if (lang !== pageLang()) show(lang);
     });
 
     const themes = document.getElementById("themes");
@@ -1108,7 +1119,7 @@
       if (minimap.hasPointerCapture(event.pointerId)) panFromMinimap(event);
     });
 
-    show(pageLang(navigator.language || "en"));
+    show(initialLang());
   </script>
 </body>
 </html>
