@@ -2,15 +2,15 @@
   <style>
     path {
       fill: none;
-      stroke: #1c2744;
-      stroke-width: 4.2;
+      stroke: #106658;
+      stroke-width: 5;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
     @media (prefers-color-scheme: dark) {
-      path { stroke: #f4ecdc; }
+      path { stroke: #86ddbf; }
     }
   </style>
-  <path d="M40 4V70"/>
+  <path d="M40 4V74"/>
   <path d="M8 42A32 32 0 0 0 72 42"/>
 </svg>

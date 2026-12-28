@@ -6,603 +6,419 @@
   <title>Қатаған</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>
-    try {
-      var mode = localStorage.getItem("katagun-theme");
-      if (mode === "light" || mode === "dark") document.documentElement.setAttribute("data-theme", mode);
-    } catch (e) {}
+    const systemDark = matchMedia("(prefers-color-scheme: dark)");
+
+    function themeMode() {
+      const selected = document.documentElement.dataset.theme;
+      return selected || "system";
+    }
+
+    function applyTheme(mode) {
+      const root = document.documentElement;
+      if (mode === "light" || mode === "dark") root.dataset.theme = mode;
+      else delete root.dataset.theme;
+      root.classList.toggle("dark", themeMode() === "dark" || (themeMode() === "system" && systemDark.matches));
+    }
+
+    let savedTheme;
+    try { savedTheme = localStorage.getItem("katagun-theme"); } catch {}
+    applyTheme(savedTheme);
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,460;0,8..60,600;1,8..60,460&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: light;
-      --desk: #14110e;
-      --desk-glow: #2c261e;
-      --paper: #f4ecdc;
-      --ink: #1c2744;
-      --faded: #5e564c;
-      --seal: #8d2f2c;
-      --rule: rgba(28, 39, 68, 0.2);
-      --hit: #f0cfc8;
+      --canvas: #f7f9f7;
+      --dot: #e5ebe7;
+      --paper: #ffffff;
+      --ink: #192f2c;
+      --faded: #586c68;
+      --seal: #106658;
+      --hit: #d7f3e9;
+      --tint: #e5f2ed;
+      --rule: #dce4df;
+      --box: #b6c8c1;
+      --line: #738d85;
+      --root: #126658;
+      --shadow: rgba(26, 56, 47, 0.08);
+      --gutter: clamp(16px, 3vw, 52px);
+      --header: 80px;
+      --footer: 58px;
     }
 
-    [data-theme="dark"] {
+    :root.dark {
       color-scheme: dark;
-      --desk: #0e0c0a;
-      --desk-glow: #3a2a24;
-      --paper: #221e1a;
-      --ink: #f4ecdc;
-      --faded: #b7ab9c;
-      --seal: #e08a82;
-      --rule: rgba(244, 236, 220, 0.2);
-      --hit: #5c2e2c;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        color-scheme: dark;
-        --desk: #0e0c0a;
-        --desk-glow: #3a2a24;
-        --paper: #221e1a;
-        --ink: #f4ecdc;
-        --faded: #b7ab9c;
-        --seal: #e08a82;
-        --rule: rgba(244, 236, 220, 0.2);
-        --hit: #5c2e2c;
-      }
+      --canvas: #111b1b;
+      --dot: #1f2e2b;
+      --paper: #1b2928;
+      --ink: #edf6f2;
+      --faded: #a5bbb5;
+      --seal: #86ddbf;
+      --hit: #26594d;
+      --tint: #26453e;
+      --rule: #30403e;
+      --box: #485f5a;
+      --line: #74948c;
+      --root: #176654;
+      --shadow: rgba(0, 0, 0, 0.16);
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      min-height: 100vh;
+      background: var(--canvas);
       color: var(--ink);
-      font-family: "Source Serif 4", "Noto Serif", Palatino, serif;
-      background:
-        radial-gradient(900px 480px at 70% -10%, var(--desk-glow) 0%, transparent 60%),
-        var(--desk);
+      font: 14px/1.4 system-ui, sans-serif;
     }
 
     .page {
-      width: min(1440px, calc(100% - 40px));
-      margin: 28px auto 48px;
-      padding: 36px 36px 28px;
+      height: 100vh;
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    header, .dock {
+      padding-inline: var(--gutter);
       background: var(--paper);
-      box-shadow:
-        0 0 0 1px rgba(255, 248, 235, 0.25),
-        0 28px 70px rgba(0, 0, 0, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
     }
 
     header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 24px;
-      padding-bottom: 16px;
+      height: var(--header);
       border-bottom: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: 1fr min(32vw, 420px) 1fr;
     }
 
-    .masthead {
-      display: grid;
-      grid-template-columns: auto auto;
-      column-gap: 0.16em;
-      justify-content: start;
+    .masthead, .settings, .langs, .search, .tools, .legend, .key, .zoom {
+      display: flex;
       align-items: center;
-      padding-left: 14px;
-      border-left: 3px solid var(--seal);
-      font-size: clamp(42px, 6vw, 68px);
     }
 
-    h1 {
-      grid-column: 2;
-      grid-row: 1;
-      margin: 0;
-      font-size: 1em;
-      font-weight: 600;
-      line-height: 0.88;
-      letter-spacing: -0.03em;
-    }
-
-    .tamga {
-      grid-column: 1;
-      grid-row: 1;
-      width: 0.92em;
-      height: 1.05em;
-    }
-
+    .masthead { gap: 12px; }
+    .tamga { height: 43px; width: 43px; color: var(--seal); }
     .tamga path {
-      fill: none;
       stroke: currentColor;
-      stroke-width: 4.2;
+      stroke-width: 5;
       stroke-linecap: round;
-      stroke-linejoin: round;
+      fill: none;
     }
-
-    .eleven {
-      grid-column: 2;
-      grid-row: 2;
-      margin: 10px 0 0;
-      color: var(--seal);
-      font-style: italic;
-      font-size: 22px;
-    }
-
-    .legend {
-      margin: 16px 0 0;
-      border-collapse: collapse;
-      color: var(--ink);
-      font-size: 14px;
-      line-height: 1.35;
-    }
-
-    .legend td {
-      padding: 3px 0;
-      vertical-align: middle;
-    }
-
-    .legend td:first-child {
-      width: 40px;
-      padding-right: 12px;
-    }
-
-    .legend .key {
-      display: block;
-      width: 32px;
-      height: 8px;
-    }
-
-    .legend .key line {
-      stroke: var(--ink);
-      stroke-width: 1.5;
-    }
-
-    .legend .key.dotted line {
-      stroke-dasharray: 2 3;
-    }
-
-    .langs {
-      display: flex;
-      gap: 2px;
+    h1 {
       margin: 0;
-      padding: 0;
+      font-size: 26px;
+      font-weight: 680;
+      line-height: 1.12;
+      letter-spacing: -0.035em;
     }
+    #subtitle { margin: 2px 0 0; color: var(--faded); font-size: 13px; }
+    .settings { justify-self: end; gap: 6px; }
+    .langs { gap: 2px; }
 
-    .langs button {
+    button, .github {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: 0;
+      padding: 0;
+      min-width: 36px;
+      height: 36px;
+      border-radius: 7px;
+      color: var(--faded);
       font: inherit;
-      font-size: 13px;
-      letter-spacing: 0.16em;
-      color: var(--faded);
-      background: none;
-      border: 0;
-      padding: 8px 10px;
+      font-weight: 500;
       cursor: pointer;
     }
-
-    .langs button[aria-pressed="true"] {
-      color: var(--ink);
-      box-shadow: inset 0 -2px 0 var(--seal);
-    }
-
-    .langs button:focus-visible,
-    .themes button:focus-visible,
-    .github:focus-visible {
-      outline: 2px solid var(--seal);
-      outline-offset: 2px;
-    }
-
-    .themes {
-      display: flex;
-      gap: 2px;
-    }
-
-    .themes button,
-    .github {
-      display: grid;
-      place-items: center;
-      width: 32px;
-      height: 32px;
-      padding: 0;
-      color: var(--faded);
-      background: none;
-      border: 0;
-      cursor: pointer;
-      text-decoration: none;
-    }
-
-    .themes button:hover,
-    .github:hover,
-    .themes button[aria-pressed="true"] {
-      color: var(--ink);
-    }
-
-    .themes button[aria-pressed="true"] {
-      box-shadow: inset 0 -2px 0 var(--seal);
-    }
-
-    .themes svg,
-    .github svg {
-      width: 16px;
-      height: 16px;
+    button svg, .github svg, .search svg {
+      width: 19px;
+      height: 19px;
       display: block;
-    }
-
-    .themes svg {
       fill: none;
       stroke: currentColor;
       stroke-width: 1.7;
       stroke-linecap: round;
       stroke-linejoin: round;
+      flex: none;
     }
-
-    .github svg {
-      fill: currentColor;
+    .github svg { stroke: none; fill: currentColor; }
+    .langs button { font-size: 13px; font-weight: 600; width: 38px; height: 32px; }
+    .divider { height: 22px; width: 1px; margin-inline: 8px; background: var(--rule); }
+    @media (hover: hover) {
+      button:where(:enabled):hover, .github:hover { background: var(--canvas); color: var(--ink); }
     }
-
-    .header-tools {
-      display: flex;
-      align-items: center;
-      gap: 18px;
+    button:disabled { opacity: 0.35; cursor: default; }
+    button[aria-pressed="true"], button:has(+ :popover-open) {
+      color: var(--seal);
+      background: var(--tint);
     }
+    :focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
 
     .search {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
+      min-width: 0;
+      width: 100%;
+      gap: 10px;
+      height: 42px;
+      padding: 0 12px;
+      color: var(--faded);
+      background: var(--canvas);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
     }
-
+    .search:focus-within {
+      border-color: var(--seal);
+      box-shadow: 0 0 0 3px var(--tint);
+      background: var(--paper);
+    }
     .search input {
-      width: 168px;
-      padding: 6px 0;
+      min-width: 0;
+      flex: 1;
       color: var(--ink);
-      font: inherit;
-      font-size: 15px;
-      background: transparent;
+      background: none;
       border: 0;
-      border-bottom: 1px solid var(--rule);
-      border-radius: 0;
-    }
-
-    .search input::placeholder {
-      color: var(--faded);
-      font-style: italic;
-    }
-
-    .search input:focus {
+      font: inherit;
       outline: none;
-      border-bottom-color: var(--seal);
+      padding: 0;
     }
-
-    .search input.is-miss {
-      border-bottom-color: var(--seal);
-    }
-
+    .search input::placeholder { color: var(--faded); }
     .search-count {
-      min-width: 2.4em;
-      color: var(--faded);
       font-size: 13px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
+    .search-count:empty { display: none; }
+    kbd {
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      border-radius: 5px;
+      width: 21px;
+      text-align: center;
+      font: 13px/20px system-ui, sans-serif;
+    }
+    .search:focus-within kbd, input:not(:placeholder-shown) ~ kbd { display: none; }
 
-    #diagram .node .label-container {
-      stroke-width: 1px !important;
+    [popover] {
+      inset: auto;
+      margin: 0;
+      padding: 6px;
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 12px;
+      border: 1px solid var(--rule);
+      box-shadow: 0 4px 20px var(--shadow);
+      max-width: calc(100vw - 24px);
     }
-
-    #diagram .node.is-hit .label-container {
-      stroke: var(--seal) !important;
-      stroke-width: 3.5px !important;
-      fill: var(--hit) !important;
+    .themes {
+      top: calc(var(--header) - 8px);
+      right: calc(var(--gutter) + 40px);
+      width: 164px;
     }
+    .themes button { width: 100%; justify-content: flex-start; padding: 0 12px; gap: 10px; }
+    .themes button + button { margin-top: 2px; }
 
     .canvas {
-      position: relative;
-      margin-top: 16px;
-    }
-
-    .tools {
-      position: absolute;
-      z-index: 2;
-      top: 12px;
-      right: 12px;
-      display: flex;
-      gap: 2px;
-      padding: 4px;
-      background: color-mix(in srgb, var(--paper) 88%, var(--ink));
-      border: 1px solid var(--rule);
-    }
-
-    .tools button {
       display: grid;
-      place-items: center;
-      width: 34px;
-      height: 34px;
-      padding: 0;
-      color: var(--ink);
-      background: transparent;
-      border: 0;
-      cursor: pointer;
+      grid-template-rows: minmax(0, 1fr) auto;
+      min-width: 0;
+      background: var(--canvas);
     }
-
-    .tools button[data-action="reset"] {
-      width: auto;
-      padding: 0 8px;
-      font: inherit;
-      font-size: 12px;
-      letter-spacing: 0.06em;
-    }
-
-    .tools button:hover {
-      color: var(--seal);
-    }
-
-    .tools button:disabled {
-      color: var(--faded);
-      opacity: 0.4;
-      cursor: default;
-    }
-
-    .tools button:focus-visible {
-      outline: 2px solid var(--seal);
-      outline-offset: -2px;
-    }
-
-    .tools svg {
-      width: 18px;
-      height: 18px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.7;
-      stroke-linecap: square;
-      stroke-linejoin: miter;
-    }
-
-    .diagram {
-      overflow: auto;
-      max-height: 78vh;
-      padding-bottom: 8px;
-    }
-
-    .stage {
-      width: max-content;
-    }
-
-    .diagram svg {
-      display: block;
-      max-width: none;
-      height: auto;
-    }
-
-    .diagram.is-swapping { opacity: 0; }
-
-    @media (prefers-reduced-motion: no-preference) {
-      .diagram { transition: opacity 160ms ease; }
-    }
-
-    .canvas:fullscreen,
-    .canvas.is-overlay {
-      display: flex;
-      flex-direction: column;
-      box-sizing: border-box;
+    .canvas:fullscreen, .canvas.is-overlay {
       width: 100%;
       height: 100%;
-      margin: 0;
-      padding: 20px;
-      background: var(--paper);
-      overflow: hidden;
     }
-
-    .canvas:fullscreen .diagram,
-    .canvas.is-overlay .diagram {
-      flex: 1;
-      max-height: none;
-    }
-
     .canvas.is-overlay {
       position: fixed;
       inset: 0;
-      z-index: 30;
+      z-index: 1;
     }
-
-    .minimap {
-      position: absolute;
-      z-index: 2;
-      right: 14px;
-      bottom: 14px;
-      width: 176px;
-      background: var(--paper);
-      border: 1px solid var(--rule);
-      overflow: hidden;
-      cursor: pointer;
-      touch-action: none;
+    .diagram {
+      min-width: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      overflow-anchor: none;
+      outline-offset: -2px;
+      background-image: radial-gradient(circle, var(--dot) 0.8px, transparent 1px);
+      background-size: 22px 22px;
+      background-attachment: local;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
     }
-
-    .minimap svg {
+    .diagram.is-dragging { cursor: grabbing; }
+    .stage { margin-inline: auto; }
+    .stage svg {
       display: block;
       width: 100%;
       height: 100%;
-      pointer-events: none;
+      max-width: none !important;
     }
+    #stage .node .label-container {
+      stroke-width: 1.15px !important;
+      filter: drop-shadow(0 2px 2px var(--shadow));
+    }
+    #stage .node rect.label-container { rx: 8px; }
+    #stage .node text tspan { font-weight: 500; }
+    #stage .node circle.label-container { fill: var(--root); stroke: var(--root); }
+    #stage .node:has(circle) text tspan { fill: white; font-weight: 650; }
+    #stage .edgePaths .flowchart-link {
+      stroke-width: 1.4px;
+      vector-effect: non-scaling-stroke;
+    }
+    #stage .node.is-hit .label-container {
+      stroke: var(--seal) !important;
+      stroke-width: 2.5px !important;
+      fill: var(--hit) !important;
+    }
+    #stage .node.is-hit text tspan { fill: var(--ink); }
 
+    .dock {
+      min-height: var(--footer);
+      border-top: 1px solid var(--rule);
+      color: var(--faded);
+      font-size: 13px;
+    }
+    .legend { gap: 24px; }
+    .key { gap: 9px; }
+    .key::before {
+      content: "";
+      width: 30px;
+      height: 2px;
+      background: var(--line);
+    }
+    .key.dotted::before {
+      background: repeating-linear-gradient(to right, var(--line) 0 2px, transparent 2px 5px);
+    }
+    .legend-label { display: none; }
+    .notes {
+      bottom: calc(var(--footer) + 10px);
+      left: var(--gutter);
+      padding: 16px;
+      font-size: 14px;
+      width: min(340px, 88vw);
+    }
+    .notes p { margin: 0; }
+    .notes .key { display: none; }
+    .tools { gap: 4px; }
+    .zoom button { color: var(--ink); }
+    .zoom [data-action="reset"] {
+      font-variant-numeric: tabular-nums;
+      min-width: 56px;
+      font-weight: 600;
+    }
+    #minimap {
+      bottom: calc(var(--footer) + 10px);
+      right: var(--gutter);
+      width: min(260px, 80vw, 65vh);
+      padding: 0;
+      cursor: crosshair;
+      touch-action: none;
+      overflow: hidden;
+    }
+    #minimap svg { display: block; width: 100%; height: auto; pointer-events: none; }
+    #minimap .node .label-container { fill: var(--line); }
+    #minimap .flowchart-link { stroke: var(--line); stroke-width: 4px; }
     .minimap-view {
       position: absolute;
-      box-sizing: border-box;
       border: 1.5px solid var(--seal);
-      background: rgba(141, 47, 44, 0.16);
+      background: color-mix(in srgb, var(--seal) 13%, transparent);
       pointer-events: none;
     }
+    .error { position: fixed; inset: 35% 10% auto; white-space: pre-wrap; }
 
-    .error {
-      margin: 16px 0 0;
-      color: var(--seal);
-      font-size: 14px;
-      white-space: pre-wrap;
+    @media (max-width: 900px) {
+      .legend { gap: 12px; }
+      .legend > .key { display: none; }
+      .legend-label { display: inline; margin-left: 6px; }
+      .notes .key { display: flex; margin-bottom: 10px; }
+      .notes .key::before { flex-shrink: 0; }
+      .notes p { padding-top: 10px; color: var(--faded); border-top: 1px solid var(--rule); }
     }
 
-    @media (max-width: 860px) {
-      body { overflow-x: clip; }
-
-      .page {
-        display: flex;
-        flex-direction: column;
-        width: auto;
-        min-height: 100vh;
-        min-height: 100dvh;
-        margin: 0;
-        padding:
-          max(12px, env(safe-area-inset-top))
-          max(14px, env(safe-area-inset-right))
-          max(10px, env(safe-area-inset-bottom))
-          max(14px, env(safe-area-inset-left));
-        box-shadow: none;
-      }
-
+    @media (max-width: 760px) {
+      :root { --header: 116px; --footer: 54px; --gutter: 14px; }
       header {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 12px;
-        min-width: 0;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        padding-block: 10px;
       }
-
-      .masthead {
-        font-size: clamp(34px, 11vw, 52px);
-      }
-
-      .eleven {
-        margin-top: 6px;
-        font-size: 18px;
-      }
-
-      .header-tools {
-        flex-wrap: wrap;
-        justify-content: flex-start;
-        gap: 4px 10px;
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-      }
-
-      .search {
-        flex: 1 0 100%;
-        min-width: 0;
-      }
-
-      .search input {
-        width: 100%;
-        min-height: 40px;
-        font-size: 16px;
-      }
-
-      .langs { margin-right: auto; }
-
-      .langs button {
-        padding: 10px 8px;
-        letter-spacing: 0.08em;
-      }
-
-      .themes button,
-      .github {
-        width: 40px;
-        height: 40px;
-      }
-
-      .legend {
-        width: 100%;
-        font-size: 13px;
-      }
-
-      .legend td:last-child {
-        overflow-wrap: anywhere;
-      }
-
-      .canvas {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        min-height: 0;
-        margin-top: 12px;
-      }
-
-      .header-tools .tools,
-      .canvas:fullscreen .tools,
-      .canvas.is-overlay .tools {
-        position: static;
-        top: auto;
-        right: auto;
-        z-index: auto;
-        align-self: flex-end;
-        margin: 0;
-      }
-
-      .header-tools .tools {
-        flex: 1 0 100%;
-        justify-content: flex-end;
-        padding: 0;
-        background: transparent;
-        border: 0;
-      }
-
+      .masthead { gap: 7px; }
+      .tamga { width: 32px; height: 32px; }
+      h1 { font-size: 21px; }
+      #subtitle { margin-top: 0; font-size: 12px; }
+      .settings { gap: 2px; }
+      .langs { gap: 0; }
+      .langs button { width: 34px; min-width: 32px; height: 36px; }
+      .divider { margin-inline: 4px; }
+      .search { grid-row: 2; grid-column: 1 / -1; font-size: 16px; }
+      kbd { display: none; }
+      .themes { top: 58px; }
+      .tools { gap: 1px; }
+      .dock { gap: 2px; }
+      .dock button { height: 40px; }
+      .zoom [data-action="reset"] { min-width: 52px; }
       .diagram {
-        flex: 1 1 auto;
-        max-height: none;
-        min-height: 240px;
-        height: calc(100dvh - 300px);
-        overscroll-behavior: contain;
-      }
-
-      .minimap {
-        position: relative;
-        right: auto;
-        bottom: auto;
-        align-self: flex-end;
-        flex: none;
-        margin-top: 8px;
+        background-size: 18px 18px;
+        mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
       }
     }
-
-    @media (max-width: 360px) {
-      .themes button,
-      .github {
-        width: 36px;
-        height: 36px;
-      }
-
-      .langs button { padding: 8px 6px; }
+    @media (max-width: 380px) {
+      :root { --gutter: 8px; }
+      .settings .divider, .legend-label { display: none; }
+      .settings > button, .langs button, .github { min-width: 30px; width: 30px; }
+      .tamga { width: 26px; height: 30px; }
+      .masthead { gap: 4px; }
+      h1 { font-size: 19px; }
+    }
+    @media (max-height: 480px) and (min-width: 600px) {
+      :root { --header: 56px; --footer: 44px; }
+      header { grid-template-columns: 1fr minmax(135px, 30vw) auto; padding-block: 4px; }
+      .search { grid-column: 2; grid-row: 1; height: 36px; }
+      .themes { top: 52px; }
+      h1 { font-size: 20px; }
+      .tamga { width: 32px; height: 32px; }
+      #subtitle { font-size: 11px; }
     }
   </style>
 </head>
 <body>
   <main class="page">
     <header>
-      <div>
-        <div class="masthead">
-          <svg class="tamga" id="tamga" role="img" aria-label="Тамға" viewBox="0 0 80 96">
-            <title>Тамға</title>
-            <path d="M40 4V70"/>
-            <path d="M8 42A32 32 0 0 0 72 42"/>
-          </svg>
+      <div class="masthead">
+        <svg class="tamga" id="tamga" role="img" aria-label="Тамға" viewBox="0 0 80 80">
+          <title>Тамға</title>
+          <path d="M40 4V74M8 42A32 32 0 0 0 72 42"/>
+        </svg>
+        <div>
           <h1 id="name">Қатаған</h1>
-          <p class="eleven" id="eleven">Шежіре</p>
+          <p id="subtitle">Шежіре</p>
         </div>
       </div>
-      <div class="header-tools">
-        <form class="search" id="search-form" role="search">
-          <input id="search" type="search" placeholder="Іздеу" autocomplete="off" spellcheck="false" aria-label="Іздеу">
-          <span class="search-count" id="search-count" aria-live="polite"></span>
-        </form>
-        <div class="langs" role="group" aria-label="Language">
-          <button type="button" data-lang="en" aria-pressed="false">EN</button>
-          <button type="button" data-lang="kz" aria-pressed="true">KZ</button>
-          <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+      <form class="search" id="search-form" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <input id="search" type="search" placeholder="Есім бойынша іздеу" autocomplete="off" spellcheck="false" aria-label="Есім бойынша іздеу" aria-keyshortcuts="/">
+        <span class="search-count" id="search-count" aria-live="polite"></span>
+        <kbd aria-hidden="true">/</kbd>
+      </form>
+      <div class="settings">
+        <div class="langs" role="group" aria-label="Тіл">
+          <button type="button" data-lang="kz" aria-label="Қазақша" aria-pressed="true">KZ</button>
+          <button type="button" data-lang="en" aria-label="English" aria-pressed="false">EN</button>
+          <button type="button" data-lang="ru" aria-label="Русский" aria-pressed="false">RU</button>
         </div>
-        <div class="themes" role="group" id="themes" aria-label="Theme">
-          <button type="button" data-theme="system" aria-pressed="true" aria-label="System" title="System">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="12"/><path d="M8 20h8M12 16v4"/></svg>
+        <span class="divider"></span>
+        <button type="button" popovertarget="themes" aria-label="Тақырып"></button>
+        <div class="themes" role="group" id="themes" popover>
+          <button type="button" data-theme="system" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="12"/><path d="M8 20h8M12 16v4"/></svg><span></span>
           </button>
-          <button type="button" data-theme="light" aria-pressed="false" aria-label="Light" title="Light">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.8 5.8l1.8 1.8M16.4 16.4l1.8 1.8M18.2 5.8l-1.8 1.8M7.6 16.4l-1.8 1.8"/></svg>
+          <button type="button" data-theme="light" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.8 5.8l1.8 1.8M16.4 16.4l1.8 1.8M18.2 5.8l-1.8 1.8M7.6 16.4l-1.8 1.8"/></svg><span></span>
           </button>
-          <button type="button" data-theme="dark" aria-pressed="false" aria-label="Dark" title="Dark">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A7.5 7.5 0 0 1 9.5 4 7.2 7.2 0 1 0 20 14.5z"/></svg>
+          <button type="button" data-theme="dark" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A7.5 7.5 0 0 1 9.5 4 7.2 7.2 0 1 0 20 14.5z"/></svg><span></span>
           </button>
         </div>
         <a class="github" href="https://github.com/katagun/katagun" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
@@ -610,41 +426,47 @@
         </a>
       </div>
     </header>
-    <table class="legend" id="legend" aria-label="Түсініктеме">
-      <tbody>
-        <tr>
-          <td><svg class="key" viewBox="0 0 32 8" aria-hidden="true"><line x1="0" y1="4" x2="32" y2="4"/></svg></td>
-          <td id="legend-solid">Тұтас сызық: әкеден балаға</td>
-        </tr>
-        <tr>
-          <td><svg class="key dotted" viewBox="0 0 32 8" aria-hidden="true"><line x1="0" y1="4" x2="32" y2="4"/></svg></td>
-          <td id="legend-dotted">Үзік сызық: ру атауынан белгілі ең көне аталарға</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td id="legend-names">Латынша Qataghan, сондай-ақ Katagan және Katagun.</td>
-        </tr>
-      </tbody>
-    </table>
     <div class="canvas" id="canvas">
-      <div class="tools" role="toolbar" id="tools" aria-label="Diagram">
-        <button type="button" data-action="out" aria-label="Кішірейту">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
-        </button>
-        <button type="button" data-action="reset" aria-label="100%">100%</button>
-        <button type="button" data-action="in" aria-label="Үлкейту">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
-        <button type="button" data-action="fullscreen" aria-pressed="false" aria-label="Толық экран">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path id="fullscreen-icon" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg>
-        </button>
-      </div>
-      <div class="diagram" id="diagram" aria-label="Шежіре">
+      <div class="diagram" id="diagram" tabindex="0" role="region" aria-label="Шежіре">
         <div class="stage" id="stage"></div>
       </div>
-      <div class="minimap" id="minimap" role="group" aria-label="Шолу">
-        <div id="minimap-content"></div>
-        <div class="minimap-view" id="minimap-view"></div>
+      <div class="dock">
+        <div class="legend">
+          <span class="key" id="legend-solid"></span>
+          <span class="key dotted" id="legend-dotted"></span>
+          <button type="button" popovertarget="notes" aria-label="Түсініктеме">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.7v.1"/></svg>
+            <span class="legend-label"></span>
+          </button>
+          <div class="notes" id="notes" popover>
+            <span class="key"></span>
+            <span class="key dotted"></span>
+            <p id="legend-names"></p>
+          </div>
+        </div>
+        <div class="tools" role="group" id="tools" aria-label="Схема">
+          <button type="button" popovertarget="minimap" aria-label="Шолу">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg>
+          </button>
+          <div id="minimap" popover>
+            <div id="minimap-content"></div>
+            <div class="minimap-view" id="minimap-view"></div>
+          </div>
+          <span class="divider"></span>
+          <div class="zoom">
+            <button type="button" data-action="out" aria-label="Кішірейту">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+            </button>
+            <button type="button" data-action="reset" aria-label="100%">100%</button>
+            <button type="button" data-action="in" aria-label="Үлкейту">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+          <span class="divider"></span>
+          <button type="button" data-action="fullscreen" aria-pressed="false" aria-label="Толық экран">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path id="fullscreen-icon" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg>
+          </button>
+        </div>
       </div>
     </div>
     <p class="error" id="error" hidden></p>
@@ -657,20 +479,20 @@
     const LEGEND = {
       en: {
         label: "Legend",
-        solid: "Solid line: father to son",
-        dotted: "Dotted line: from the tribe to the oldest known ancestors",
+        solid: "Father to son",
+        dotted: "Tribe to earliest known ancestors",
         names: "Qataghan is also transliterated as Katagan and Katagun.",
       },
       kz: {
         label: "Түсініктеме",
-        solid: "Тұтас сызық: әкеден балаға",
-        dotted: "Үзік сызық: ру атауынан белгілі ең көне аталарға",
+        solid: "Әкеден балаға",
+        dotted: "Рудан белгілі ең көне аталарға",
         names: "Латынша Qataghan, сондай-ақ Katagan және Katagun.",
       },
       ru: {
         label: "Легенда",
-        solid: "Сплошная линия: от отца к сыну",
-        dotted: "Пунктир: от названия рода к древнейшим известным предкам",
+        solid: "От отца к сыну",
+        dotted: "От рода к древнейшим известным предкам",
         names: "Латиницей Qataghan, также Katagan и Katagun.",
       },
     };
@@ -688,30 +510,32 @@
         startOnLoad: false,
         securityLevel: "strict",
         theme: "base",
+        htmlLabels: false,
         themeVariables: {
           background: "transparent",
           primaryColor: paper,
           primaryTextColor: ink,
-          primaryBorderColor: ink,
-          lineColor: ink,
-          fontFamily: '"Source Serif 4", "Noto Serif", Palatino, serif',
-          fontSize: "15px",
+          primaryBorderColor: cssColor("--box"),
+          lineColor: cssColor("--line"),
+          fontFamily: "system-ui, sans-serif",
+          fontSize: "16px",
         },
         flowchart: {
           curve: "stepBefore",
           ranker: "tight-tree",
-          nodeSpacing: 40,
-          rankSpacing: 56,
-          htmlLabels: true,
-          padding: 12,
+          nodeSpacing: narrow.matches ? 14 : 32,
+          rankSpacing: 42,
+          diagramPadding: 36,
+          padding: narrow.matches ? 6 : 12,
+          wrappingWidth: 360,
         },
       });
     }
 
     const TOOLS = {
-      en: { out: "Zoom out", reset: "Reset to 100%", in: "Zoom in", fullscreen: "Full screen", exit: "Exit full screen", toolbar: "Diagram", map: "Overview", search: "Search", none: "No match", themes: "Theme", system: "System", light: "Light", dark: "Dark", github: "GitHub" },
-      kz: { out: "Кішірейту", reset: "100% қалпына келтіру", in: "Үлкейту", fullscreen: "Толық экран", exit: "Толық экраннан шығу", toolbar: "Схема", map: "Шолу", search: "Іздеу", none: "Жоқ", themes: "Тақырып", system: "Жүйе", light: "Жарық", dark: "Қараңғы", github: "GitHub" },
-      ru: { out: "Уменьшить", reset: "Сбросить до 100%", in: "Увеличить", fullscreen: "На весь экран", exit: "Выйти из полного экрана", toolbar: "Схема", map: "Обзор", search: "Поиск", none: "Нет", themes: "Тема", system: "Система", light: "Светлая", dark: "Тёмная", github: "GitHub" },
+      en: { out: "Zoom out", reset: "Reset to 100%", in: "Zoom in", fullscreen: "Full screen", exit: "Exit full screen", toolbar: "Diagram", map: "Overview", language: "Language", search: "Search by name", none: "No match", themes: "Theme", system: "System", light: "Light", dark: "Dark", github: "GitHub" },
+      kz: { out: "Кішірейту", reset: "100% қалпына келтіру", in: "Үлкейту", fullscreen: "Толық экран", exit: "Толық экраннан шығу", toolbar: "Схема", map: "Шолу", language: "Тіл", search: "Есім бойынша іздеу", none: "Жоқ", themes: "Тақырып", system: "Жүйе", light: "Жарық", dark: "Қараңғы", github: "GitHub" },
+      ru: { out: "Уменьшить", reset: "Сбросить до 100%", in: "Увеличить", fullscreen: "На весь экран", exit: "Выйти из полного экрана", toolbar: "Схема", map: "Обзор", language: "Язык", search: "Поиск по имени", none: "Нет", themes: "Тема", system: "Система", light: "Светлая", dark: "Тёмная", github: "GitHub" },
     };
     const FULLSCREEN_ICON = {
       enter: "M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4",
@@ -720,20 +544,13 @@
     const MIN_SCALE = 0.5;
     const MAX_SCALE = 2.5;
     let scale = 1;
-    let zoomTouched = false;
 
     const diagram = document.getElementById("diagram");
     const stage = document.getElementById("stage");
     const canvas = document.getElementById("canvas");
     const tools = document.getElementById("tools");
-    const headerTools = document.querySelector(".header-tools");
-    const narrow = matchMedia("(max-width: 860px)");
-
-    function placeTools() {
-      const fullscreen = document.fullscreenElement === canvas || canvas.classList.contains("is-overlay");
-      if (narrow.matches && !fullscreen) headerTools.appendChild(tools);
-      else canvas.insertBefore(tools, diagram);
-    }
+    const narrow = matchMedia("(max-width: 600px)");
+    const minimap = document.getElementById("minimap");
     const error = document.getElementById("error");
     let renderSeq = 0;
 
@@ -756,8 +573,18 @@
       full.title = label;
       full.setAttribute("aria-pressed", String(expanded));
       document.getElementById("fullscreen-icon").setAttribute("d", expanded ? FULLSCREEN_ICON.exit : FULLSCREEN_ICON.enter);
-      document.getElementById("minimap").setAttribute("aria-label", labels.map);
-      document.getElementById("minimap").title = labels.map;
+      const legend = LEGEND[lang];
+      for (const key of document.querySelectorAll(".legend .key")) {
+        key.textContent = key.classList.contains("dotted") ? legend.dotted : legend.solid;
+      }
+      document.querySelector(".legend-label").textContent = legend.label;
+      document.getElementById("legend-names").textContent = legend.names;
+      document.querySelector(".langs").setAttribute("aria-label", labels.language);
+      for (const [id, title] of [["notes", legend.label], ["minimap", labels.map], ["themes", labels.themes]]) {
+        const button = document.querySelector(`[popovertarget="${id}"]`);
+        button.setAttribute("aria-label", title);
+        button.title = title;
+      }
       const search = document.getElementById("search");
       search.placeholder = labels.search;
       search.setAttribute("aria-label", labels.search);
@@ -765,32 +592,17 @@
       document.getElementById("themes").setAttribute("aria-label", labels.themes);
       for (const mode of ["system", "light", "dark"]) {
         const button = document.querySelector(`.themes [data-theme="${mode}"]`);
-        button.setAttribute("aria-label", labels[mode]);
-        button.title = labels[mode];
+        button.querySelector("span").textContent = labels[mode];
         button.setAttribute("aria-pressed", String(mode === themeMode()));
       }
+      const selected = document.querySelector('.themes [aria-pressed="true"] svg');
+      document.querySelector('[popovertarget="themes"]').replaceChildren(selected.cloneNode(true));
       document.querySelector(".github").setAttribute("aria-label", labels.github);
-    }
-
-    function themeMode() {
-      try {
-        const saved = localStorage.getItem("katagun-theme");
-        if (saved === "light" || saved === "dark" || saved === "system") return saved;
-      } catch (e) {}
-      return "system";
-    }
-
-    function applyTheme(mode) {
-      try {
-        localStorage.setItem("katagun-theme", mode);
-      } catch (e) {}
-      if (mode === "light" || mode === "dark") document.documentElement.setAttribute("data-theme", mode);
-      else document.documentElement.removeAttribute("data-theme");
     }
 
     const PEOPLE = Object.keys(SOURCE.nodes).map((id) => ({
       id,
-      labels: ["kz", "en", "ru"].map((code) => transliterate(SOURCE.nodes[id], code)),
+      labels: [SOURCE.nodes[id], transliterate(SOURCE.nodes[id], "en"), transliterate(SOURCE.nodes[id], "ru"), EN_OVERRIDES[id]].filter(Boolean),
     }));
     let hits = [];
     let hitIndex = 0;
@@ -837,7 +649,7 @@
     }
 
     function drawnNode(id) {
-      return [...stage.querySelectorAll(".node")].find((node) => node.id.includes("flowchart-" + id + "-"));
+      return stage.querySelector(`.node[id*="flowchart-${id}-"]`);
     }
 
     function pageLang() {
@@ -847,6 +659,7 @@
     }
 
     function centerOnDrawn(node) {
+      if (!node) return;
       const diagramRect = diagram.getBoundingClientRect();
       const rect = node.getBoundingClientRect();
       diagram.scrollLeft += rect.left - diagramRect.left + rect.width / 2 - diagram.clientWidth / 2;
@@ -869,26 +682,55 @@
       return node;
     }
 
-    function applySearch(recenter) {
+    function applySearch() {
       hits = matchPeople(document.getElementById("search").value.trim());
       if (hitIndex >= hits.length) hitIndex = 0;
-      const node = paintSearch();
-      if (recenter && node) centerOnDrawn(node);
-      if (stage.querySelector("svg")) mountMinimap();
+      centerOnDrawn(paintSearch());
+      rememberView();
     }
 
     function nodeBox(node) {
-      const shape = node.querySelector("rect, circle, polygon");
-      if (!shape) return null;
-      const shift = /translate\(\s*([-\d.]+)[,\s]+([-\d.]+)\s*\)/.exec(node.getAttribute("transform") || "");
-      const tx = shift ? Number(shift[1]) : 0;
-      const ty = shift ? Number(shift[2]) : 0;
-      const box = shape.getBBox();
+      const shift = node.transform.baseVal.getItem(0);
+      const { e: tx, f: ty } = shift.matrix;
+      const box = node.querySelector(".label-container").getBBox();
       return {
+        shift,
         cx: tx + box.x + box.width / 2,
+        width: box.width,
         top: ty + box.y,
         bottom: ty + box.y + box.height,
       };
+    }
+
+    let openingRadius;
+    function alignOpening(boxes) {
+      const center = boxes.get(SOURCE.root).cx;
+      const children = childrenOf().get(SOURCE.root) || [];
+      openingRadius = Math.max(...children.map((id) => {
+        const child = boxes.get(id);
+        return Math.abs(child.cx - center) + child.width / 2;
+      }));
+      if (!narrow.matches) return;
+
+      // Mermaid can offset a whole generation past the edge of a phone.
+      // Shift it as a unit only when it fits within the opening span.
+      const rows = new Map();
+      for (const box of boxes.values()) {
+        const y = box.shift.matrix.f;
+        if (!rows.has(y)) rows.set(y, []);
+        rows.get(y).push(box);
+      }
+      for (const row of rows.values()) {
+        const left = Math.min(...row.map((b) => b.cx - b.width / 2));
+        const right = Math.max(...row.map((b) => b.cx + b.width / 2));
+        if (right - left > 2 * openingRadius) continue;
+        const dx = Math.max(0, center - openingRadius - left) + Math.min(0, center + openingRadius - right);
+        if (!dx) continue;
+        for (const box of row) {
+          box.shift.setTranslate(box.shift.matrix.e + dx, box.shift.matrix.f);
+          box.cx += dx;
+        }
+      }
     }
 
     function joinStems(svg) {
@@ -898,6 +740,7 @@
         const box = match && nodeBox(node);
         if (box) boxes.set(match[1], box);
       }
+      alignOpening(boxes);
       const ids = [...boxes.keys()].sort((a, b) => b.length - a.length);
       const groups = new Map();
       for (const path of svg.querySelectorAll(".edgePaths path.flowchart-link")) {
@@ -946,133 +789,110 @@
       }
     }
 
-    function mountMinimap() {
-      const svg = stage.querySelector("svg");
-      const frame = document.getElementById("minimap");
-      const content = document.getElementById("minimap-content");
-      if (!svg) return;
+    function mountMinimap(svg) {
       const clone = svg.cloneNode(true);
       clone.removeAttribute("id");
-      clone.setAttribute("width", "100%");
-      clone.setAttribute("height", "100%");
-      clone.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      clone.removeAttribute("style");
+      clone.removeAttribute("height");
+      clone.setAttribute("aria-hidden", "true");
       clone.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
-      clone.querySelectorAll(".label, .edgeLabel, foreignObject").forEach((el) => el.remove());
-      content.replaceChildren(clone);
-      sizeMinimap();
-      updateMinimap();
-    }
-
-    function sizeMinimap() {
-      const frame = document.getElementById("minimap");
-      const svg = stage.querySelector("svg");
-      if (!frame || !svg || !svg.viewBox) return;
-      const box = svg.viewBox.baseVal;
-      const mapW = matchMedia("(max-width: 860px)").matches ? 148 : 176;
-      frame.style.width = `${mapW}px`;
-      frame.style.height = `${Math.round(mapW * box.height / box.width)}px`;
+      clone.querySelectorAll("style, .label, .edgeLabel, .clusters").forEach((el) => el.remove());
+      document.getElementById("minimap-content").replaceChildren(clone);
     }
 
     function updateMinimap() {
-      const frame = document.getElementById("minimap");
+      if (!minimap.matches(":popover-open") || !stage.offsetWidth) return;
       const view = document.getElementById("minimap-view");
-      const contentW = stage.offsetWidth;
-      const contentH = stage.offsetHeight;
-      if (!frame || !contentW || !contentH) return;
-      const mapW = frame.clientWidth;
-      const mapH = frame.clientHeight;
-      const width = Math.min(mapW, diagram.clientWidth / contentW * mapW);
-      const height = Math.min(mapH, diagram.clientHeight / contentH * mapH);
-      const left = Math.min(mapW - width, Math.max(0, diagram.scrollLeft / contentW * mapW));
-      const top = Math.min(mapH - height, Math.max(0, diagram.scrollTop / contentH * mapH));
-      view.style.left = `${left}px`;
-      view.style.top = `${top}px`;
-      view.style.width = `${Math.max(10, width)}px`;
-      view.style.height = `${Math.max(10, height)}px`;
+      const w = stage.offsetWidth;
+      const h = stage.offsetHeight;
+      view.style.left = `${100 * diagram.scrollLeft / w}%`;
+      view.style.top = `${100 * diagram.scrollTop / h}%`;
+      view.style.width = `${Math.min(100, 100 * diagram.clientWidth / w)}%`;
+      view.style.height = `${Math.min(100, 100 * diagram.clientHeight / h)}%`;
     }
 
     function panFromMinimap(event) {
-      const rect = document.getElementById("minimap").getBoundingClientRect();
+      const rect = minimap.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width;
       const y = (event.clientY - rect.top) / rect.height;
       diagram.scrollLeft = x * stage.offsetWidth - diagram.clientWidth / 2;
       diagram.scrollTop = y * stage.offsetHeight - diagram.clientHeight / 2;
-      updateMinimap();
     }
 
     function applyZoom() {
-      const svgEl = stage.querySelector("svg");
-      if (!svgEl || !svgEl.viewBox) return;
-      const box = svgEl.viewBox.baseVal;
-      svgEl.setAttribute("width", String(box.width));
-      svgEl.setAttribute("height", String(box.height));
-      svgEl.style.maxWidth = "none";
-      svgEl.style.transformOrigin = "0 0";
-      svgEl.style.transform = `scale(${scale})`;
+      const svg = stage.querySelector("svg");
+      if (!svg) return;
+      // Size the SVG viewport itself so its scroll bounds match the drawing at every scale.
+      const box = svg.viewBox.baseVal;
       stage.style.width = `${box.width * scale}px`;
       stage.style.height = `${box.height * scale}px`;
       toolButton("out").disabled = scale <= MIN_SCALE + 0.001;
       toolButton("in").disabled = scale >= MAX_SCALE - 0.001;
+      toolButton("reset").textContent = Math.round(scale * 100) + "%";
+    }
+
+    // Remember the position before a resize can clamp the old scroll offsets.
+    let position;
+    let openingLeft;
+    function rememberView() {
+      const w = stage.offsetWidth;
+      const h = stage.offsetHeight;
+      if (!w || !h) return;
+      const hit = stage.querySelector(".is-hit")?.getBoundingClientRect();
+      const bounds = diagram.getBoundingClientRect();
+      position = {
+        width: diagram.clientWidth,
+        height: diagram.clientHeight,
+        x: (diagram.scrollLeft + Math.min(w, diagram.clientWidth) / 2) / w,
+        y: (diagram.scrollTop + Math.min(h, diagram.clientHeight) / 2) / h,
+        top: diagram.scrollTop <= 0,
+        bottom: diagram.scrollTop + diagram.clientHeight >= h - 1,
+        opening: diagram.scrollTop <= 0 && Math.abs(diagram.scrollLeft - openingLeft) < 2,
+        hitVisible: hit && hit.left >= bounds.left && hit.right <= bounds.right &&
+          hit.top >= bounds.top && hit.bottom <= bounds.bottom,
+      };
       updateMinimap();
     }
 
-    function centerRoot(name) {
-      const rootNode = [...stage.querySelectorAll(".node")].find((node) => {
-        return (node.querySelector(".nodeLabel") || node).textContent.trim() === name;
-      });
-      if (!rootNode) return;
-      const diagramRect = diagram.getBoundingClientRect();
-      const rootRect = rootNode.getBoundingClientRect();
-      diagram.scrollLeft = rootRect.left - diagramRect.left + diagram.scrollLeft + rootRect.width / 2 - diagram.clientWidth / 2;
-      diagram.scrollTop = Math.max(0, rootRect.top - diagramRect.top + diagram.scrollTop - 28);
-    }
-
-    function openingSpan() {
-      const ids = [SOURCE.root, ...SOURCE.edges.filter((edge) => edge[0] === SOURCE.root).map((edge) => edge[1])];
-      const rects = ids.map((id) => drawnNode(id)).filter(Boolean).map((node) => node.getBoundingClientRect());
-      if (rects.length < 2 || scale <= 0) return 0;
-      const left = Math.min(...rects.map((rect) => rect.left));
-      const right = Math.max(...rects.map((rect) => rect.right));
-      return (right - left) / scale;
-    }
-
-    function fitOpening(name) {
-      const span = openingSpan();
-      const room = diagram.clientWidth - 36;
-      if (!span || room < 80) {
-        centerRoot(name);
-        return;
+    function restoreView() {
+      if (!position || position.opening) {
+        fitOpening();
+      } else if (position.hitVisible) {
+        centerOnDrawn(stage.querySelector(".is-hit"));
+      } else {
+        diagram.scrollLeft = position.x * stage.offsetWidth - diagram.clientWidth / 2;
+        if (position.top) diagram.scrollTop = 0;
+        else if (position.bottom) diagram.scrollTop = stage.offsetHeight;
+        else diagram.scrollTop = position.y * stage.offsetHeight - diagram.clientHeight / 2;
       }
-      scale = Math.min(1, Math.max(MIN_SCALE, room / span));
-      applyZoom();
-      centerRoot(name);
+      rememberView();
     }
 
-    function setScale(next, name) {
-      const prev = scale;
+    function setScale(next) {
+      if (!position) return;
+      openingLeft = undefined;
+      position.opening = false;
       scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, next));
-      const cx = diagram.scrollLeft + diagram.clientWidth / 2;
-      const cy = diagram.scrollTop + diagram.clientHeight / 2;
       applyZoom();
-      const ratio = scale / prev;
-      diagram.scrollLeft = cx * ratio - diagram.clientWidth / 2;
-      diagram.scrollTop = cy * ratio - diagram.clientHeight / 2;
-      if (name) centerRoot(name);
+      restoreView();
+    }
+
+    function fitOpening() {
+      scale = Math.min(1, Math.max(MIN_SCALE, (diagram.clientWidth - 20) / (2 * openingRadius)));
+      applyZoom();
+      centerOnDrawn(drawnNode(SOURCE.root));
+      diagram.scrollTop = 0;
+      openingLeft = diagram.scrollLeft;
     }
 
     async function toggleFullscreen() {
-      if (document.fullscreenElement || canvas.classList.contains("is-overlay")) {
-        canvas.classList.remove("is-overlay");
-        if (document.fullscreenElement) await document.exitFullscreen();
-        placeTools();
-        return;
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (canvas.classList.contains("is-overlay")) canvas.classList.remove("is-overlay");
+      else {
+        try { await canvas.requestFullscreen(); }
+        catch { canvas.classList.add("is-overlay"); }
       }
-      try {
-        await canvas.requestFullscreen();
-      } catch {
-        canvas.classList.add("is-overlay");
-      }
-      placeTools();
+      updateToolLabels(pageLang());
     }
 
     async function show(lang) {
@@ -1082,11 +902,7 @@
       document.getElementById("name").textContent = view.name;
       document.getElementById("tamga").setAttribute("aria-label", TAMGA[lang]);
       document.querySelector("#tamga title").textContent = TAMGA[lang];
-      document.getElementById("eleven").textContent = SUBTITLE[lang];
-      document.getElementById("legend").setAttribute("aria-label", LEGEND[lang].label);
-      document.getElementById("legend-solid").textContent = LEGEND[lang].solid;
-      document.getElementById("legend-dotted").textContent = LEGEND[lang].dotted;
-      document.getElementById("legend-names").textContent = LEGEND[lang].names;
+      document.getElementById("subtitle").textContent = SUBTITLE[lang];
       diagram.setAttribute("aria-label", SUBTITLE[lang]);
       updateToolLabels(lang);
       for (const button of document.querySelectorAll(".langs button")) {
@@ -1094,28 +910,27 @@
       }
 
       const seq = ++renderSeq;
-      diagram.classList.add("is-swapping");
       error.hidden = true;
       try {
         configureMermaid();
         const { svg } = await mermaid.render("shezhire-" + seq, view.diagram);
         if (seq !== renderSeq) return;
         stage.innerHTML = svg;
-        joinStems(stage.querySelector("svg"));
+        const chart = stage.querySelector("svg");
+        const circle = drawnNode(SOURCE.root).querySelector("circle");
+        circle.setAttribute("r", circle.r.baseVal.value + 10);
+        joinStems(chart);
+        mountMinimap(chart);
+        const hit = paintSearch();
         applyZoom();
-        if (document.getElementById("search").value.trim()) applySearch(true);
-        else {
-          if (!zoomTouched) fitOpening(view.name);
-          else centerRoot(view.name);
-          mountMinimap();
-        }
+        restoreView();
+        if (hit && searchInput === document.activeElement) centerOnDrawn(hit);
       } catch (err) {
         if (seq !== renderSeq) return;
         stage.textContent = "";
         error.hidden = false;
         error.textContent = String(err && err.message ? err.message : err);
       }
-      if (seq === renderSeq) diagram.classList.remove("is-swapping");
     }
 
     const searchForm = document.getElementById("search-form");
@@ -1123,72 +938,94 @@
     searchForm.addEventListener("submit", (event) => event.preventDefault());
     searchInput.addEventListener("input", () => {
       hitIndex = 0;
-      applySearch(true);
+      applySearch();
     });
     searchInput.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" || hits.length < 2) return;
       event.preventDefault();
       hitIndex = event.shiftKey ? (hitIndex - 1 + hits.length) % hits.length : (hitIndex + 1) % hits.length;
-      applySearch(true);
+      applySearch();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && canvas.classList.contains("is-overlay") && !canvas.querySelector(":popover-open")) {
+        toggleFullscreen();
+      }
+      if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey &&
+          event.target !== searchInput && !document.fullscreenElement && !canvas.classList.contains("is-overlay")) {
+        event.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+      }
     });
 
     document.querySelector(".langs").addEventListener("click", (event) => {
       const button = event.target.closest("button[data-lang]");
-      if (button) show(button.dataset.lang);
+      if (button && button.dataset.lang !== pageLang()) show(button.dataset.lang);
     });
 
-    document.getElementById("themes").addEventListener("click", (event) => {
+    const themes = document.getElementById("themes");
+    themes.addEventListener("click", (event) => {
       const button = event.target.closest("button[data-theme]");
-      if (!button || button.getAttribute("aria-pressed") === "true") return;
-      applyTheme(button.dataset.theme);
+      if (!button) return;
+      themes.hidePopover();
+      const mode = button.dataset.theme;
+      if (mode === themeMode()) return;
+      applyTheme(mode);
+      try { localStorage.setItem("katagun-theme", mode); } catch {}
       show(pageLang());
     });
 
-    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-      if (themeMode() === "system") show(pageLang());
+    systemDark.addEventListener("change", () => {
+      if (themeMode() === "system") {
+        applyTheme("system");
+        show(pageLang());
+      }
     });
 
-    document.getElementById("tools").addEventListener("click", (event) => {
+    tools.addEventListener("click", (event) => {
       const button = event.target.closest("button[data-action]");
       if (!button) return;
-      const lang = document.documentElement.lang === "en" ? "en" : document.documentElement.lang === "ru" ? "ru" : "kz";
-      if (button.dataset.action === "in") {
-        zoomTouched = true;
-        setScale(scale * 1.25);
-      }
-      if (button.dataset.action === "out") {
-        zoomTouched = true;
-        setScale(scale / 1.25);
-      }
-      if (button.dataset.action === "reset") {
-        zoomTouched = true;
+      const action = button.dataset.action;
+      if (action === "in") setScale(scale * 1.25);
+      if (action === "out") setScale(scale / 1.25);
+      if (action === "reset") {
         setScale(1);
-        const query = document.getElementById("search").value.trim();
-        const hit = query && hits[hitIndex] && drawnNode(hits[hitIndex].id);
-        if (hit) centerOnDrawn(hit);
-        else centerRoot(document.getElementById("name").textContent);
+        const hit = hits[hitIndex];
+        centerOnDrawn(drawnNode(hit ? hit.id : SOURCE.root));
       }
-      if (button.dataset.action === "fullscreen") toggleFullscreen().then(() => updateToolLabels(lang));
+      if (action === "fullscreen") toggleFullscreen();
     });
 
-    document.addEventListener("fullscreenchange", () => {
-      const lang = document.documentElement.lang === "en" ? "en" : document.documentElement.lang === "ru" ? "ru" : "kz";
-      placeTools();
-      updateToolLabels(lang);
-      updateMinimap();
+    document.addEventListener("fullscreenchange", () => updateToolLabels(pageLang()));
+
+    // Keep touch and trackpad scrolling native. Mouse users can also drag the tree.
+    let drag;
+    diagram.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      drag = { x: event.clientX + diagram.scrollLeft, y: event.clientY + diagram.scrollTop };
+      diagram.setPointerCapture(event.pointerId);
+      diagram.classList.add("is-dragging");
+    });
+    diagram.addEventListener("pointermove", (event) => {
+      if (!drag || !diagram.hasPointerCapture(event.pointerId)) return;
+      diagram.scrollLeft = drag.x - event.clientX;
+      diagram.scrollTop = drag.y - event.clientY;
+    });
+    diagram.addEventListener("lostpointercapture", () => {
+      drag = null;
+      diagram.classList.remove("is-dragging");
     });
 
-    diagram.addEventListener("scroll", updateMinimap, { passive: true });
-    window.addEventListener("resize", () => {
-      placeTools();
-      if (!zoomTouched && stage.querySelector("svg")) fitOpening(document.getElementById("name").textContent);
-      sizeMinimap();
-      updateMinimap();
-    });
-    narrow.addEventListener("change", placeTools);
-    placeTools();
-
-    const minimap = document.getElementById("minimap");
+    new ResizeObserver(() => {
+      if (stage.firstElementChild) restoreView();
+    }).observe(diagram);
+    narrow.addEventListener("change", () => show(pageLang()));
+    diagram.addEventListener("scroll", () => {
+      // A resize can also fire a scroll event before the resize observer restores the view.
+      if (position?.width === diagram.clientWidth && position.height === diagram.clientHeight) rememberView();
+    }, { passive: true });
+    minimap.addEventListener("toggle", updateMinimap);
     minimap.addEventListener("pointerdown", (event) => {
       minimap.setPointerCapture(event.pointerId);
       panFromMinimap(event);
