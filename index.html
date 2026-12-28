@@ -101,7 +101,7 @@
 
     .masthead { gap: 12px; }
     .tamga { height: 43px; width: 43px; color: var(--seal); }
-    .tamga path {
+    #tamga-mark {
       stroke: currentColor;
       stroke-width: 5;
       stroke-linecap: round;
@@ -235,7 +235,7 @@
       z-index: 1;
     }
     .corner, .diagram { grid-area: 1 / 1; }
-    .corner, .root-ornament {
+    .corner, .root-ornament, .tree-end {
       color: var(--seal);
       pointer-events: none;
     }
@@ -246,8 +246,11 @@
       opacity: 0.15;
     }
     .corner.right { justify-self: end; transform: scaleX(-1); }
+    .corner.bottom { align-self: end; transform: scaleY(-1); }
+    .corner.bottom.right { transform: scale(-1); }
     .root-ornament { opacity: 0.65; }
     .diagram {
+      isolation: isolate;
       min-width: 0;
       overflow: auto;
       overscroll-behavior: contain;
@@ -262,6 +265,19 @@
     }
     .diagram.is-dragging { cursor: grabbing; }
     .stage { margin-inline: auto; }
+    /* Scroll with the final row, but keep the tamga centered when panning sideways. */
+    .tree-end {
+      position: sticky;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: var(--end-space);
+      margin-top: calc(-1 * var(--end-space));
+      opacity: 0.68;
+    }
+    .stage:empty + .tree-end { display: none; }
+    .tree-end svg { width: min(53%, 300px); height: 60%; fill: currentColor; }
     .stage svg {
       display: block;
       width: 100%;
@@ -373,6 +389,7 @@
       .dock button { height: 40px; }
       .zoom [data-action="reset"] { min-width: 52px; }
       .corner { width: clamp(40px, 12vw, 60px); }
+      .corner.bottom { width: clamp(32px, 9.6vw, 48px); }
       .diagram {
         background-size: 18px 18px;
         mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
@@ -435,7 +452,7 @@
       <div class="masthead">
         <svg class="tamga" id="tamga" role="img" aria-label="Тамға" viewBox="0 0 80 80">
           <title>Тамға</title>
-          <path d="M40 4V74M8 42A32 32 0 0 0 72 42"/>
+          <path id="tamga-mark" d="M40 4V74M8 42A32 32 0 0 0 72 42"/>
         </svg>
         <div>
           <h1 id="name">Қатаған</h1>
@@ -479,8 +496,23 @@
       <svg class="corner right" viewBox="0 0 136 136" aria-hidden="true" focusable="false">
         <use href="#ornament-corner"/>
       </svg>
+      <svg class="corner bottom" viewBox="0 0 136 136" aria-hidden="true" focusable="false">
+        <use href="#ornament-corner"/>
+      </svg>
+      <svg class="corner bottom right" viewBox="0 0 136 136" aria-hidden="true" focusable="false">
+        <use href="#ornament-corner"/>
+      </svg>
       <div class="diagram" id="diagram" tabindex="0" role="region" aria-label="Шежіре">
         <div class="stage" id="stage"></div>
+        <div class="tree-end" aria-hidden="true">
+          <svg viewBox="-172 -18 344 36" focusable="false">
+            <use href="#tamga-mark" transform="scale(.43) translate(-40 -39)"/>
+            <path d="M23 -1L105 0L23 1Z M-23 -1L-105 0L-23 1Z"/>
+            <use href="#ornament-point" transform="translate(117 0) scale(.9)"/>
+            <use href="#ornament-point" transform="translate(-117 0) scale(.9)"/>
+            <path d="M129 -1L170 0L129 1Z M-129 -1L-170 0L-129 1Z"/>
+          </svg>
+        </div>
       </div>
       <div class="dock">
         <div class="legend">
@@ -897,6 +929,10 @@
       if (!svg) return;
       // Size the SVG viewport itself so its scroll bounds match the drawing at every scale.
       const box = svg.viewBox.baseVal;
+      // Reuse Mermaid's bottom padding without extending the scrollable area.
+      const nodes = svg.querySelector(".nodes").getBBox();
+      const endSpace = Math.max(0, box.y + box.height - nodes.y - nodes.height);
+      diagram.style.setProperty("--end-space", `${endSpace * scale}px`);
       stage.style.width = `${box.width * scale}px`;
       stage.style.height = `${box.height * scale}px`;
       toolButton("out").disabled = scale <= MIN_SCALE + 0.001;
