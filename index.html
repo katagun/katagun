@@ -939,10 +939,10 @@
     // Keep the layout in SVG coordinates so paths and navigation follow every redraw.
     const boxes = new Map();
 
-    // Mermaid can spread two leaves across the width of the generation above.
-    // Close only empty space between siblings, keeping both within their original span.
-    function compactLeafPair(parent, children, families) {
-      if (children.length !== 2 || children.some(child => families.has(child.id))) return;
+    // Close empty space between siblings by moving only leaves. Keep each sibling
+    // with descendants anchored above its own branch.
+    function compactSiblingPair(parent, children, families) {
+      if (children.length !== 2) return;
       const [left, right] = children;
       const distance = (left.width + right.width) / 2 + nodeSpacing();
       if (left.top !== right.top || right.cx - left.cx <= distance + 0.5) return;
@@ -950,8 +950,8 @@
         if (box.top === left.top && box.cx > left.cx && box.cx < right.cx) return;
       }
       const start = Math.max(left.cx, Math.min(parent.cx - distance / 2, right.cx - distance));
-      moveBox(left, start);
-      moveBox(right, start + distance);
+      if (!families.has(left.id)) moveBox(left, start);
+      if (!families.has(right.id)) moveBox(right, start + distance);
     }
 
     function joinStems(svg) {
@@ -988,7 +988,7 @@
       for (const [from, links] of groups) {
         const parent = boxes.get(from);
         const children = links.map(link => boxes.get(link.to)).sort((a, b) => a.cx - b.cx);
-        compactLeafPair(parent, children, families);
+        compactSiblingPair(parent, children, families);
         const top = Math.min(...children.map((child) => child.top));
         const branchY = parent.bottom + (top - parent.bottom) / 2;
         const xs = children.map((child) => child.cx);
